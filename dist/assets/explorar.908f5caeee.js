@@ -9,6 +9,15 @@ const types={fight:['Conflito','#c23d39'],tension:['Disputa','#ac6103'],talk:['P
 const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 const B=(k,id,t,cls='',attr='')=>'<button class="'+cls+'" data-x="'+k+'" data-v="'+esc(id)+'" '+attr+'>'+t+'</button>';
 const picture=a=>ball(a.c,a.i),count=(n,s,p)=>n+' '+(n===1?s:p);
+const mark=n=>'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true">'+['<circle cx="5" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8 11 7-5M8 13l7 5"/>','<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>','<path d="m2 7 10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5"/>','<path d="M6 3h12v6a6 6 0 0 1-12 0ZM6 5H2q0 7 5 7M18 5h4q0 7-5 7M12 15v6m-5 0h10"/>'][n]+'</svg>';
+function land(c,title){
+ return '<div class="xLand x'+zoneOf(c)+(c.series?'2':'')+'"><div class="stage" style="'+pos(strips[c.id][0][4],c)+'"></div>'+title+'</div>'
+}
+function role(c,i){
+ const [,name,title,desc]=c.atores[i];
+ return '<details><summary>'+ball(c,i)+'<span><b>'+esc(name)+'</b><small>'+esc(title)+'</small></span>'+icon('baixo')+'</summary><p>'+esc(desc)+'</p></details>'
+}
+
 function index(){
  if(A.size)return;
  for(const c of all)K.set(c.id,c.atores.map(([f,n,r,d],i)=>{
@@ -43,20 +52,22 @@ function graph(){
  set.forEach(([id,events],i)=>{
  const b=A.get(id),[x,y]=xy[set.length][i],on=id===peer,k=events[on?num:0].t[2],color=types[k][1];legend.add(k);
  lines+='<line x1="50" y1="50" x2="'+x+'" y2="'+y+'" stroke="'+color+'" stroke-width="'+(on?3.5:2)+'" stroke-dasharray="'+(on?'none':'5 4')+'" vector-effect="non-scaling-stroke"/>';
- dots+=B('peer',id,picture(b)+'<span>'+esc(b.nick)+'</span>','xNode','aria-label="'+esc(b.name)+'" aria-pressed="'+on+'" style="left:'+x+'%;top:'+y+'%;--edge:'+color+'"')
+ dots+=B('peer',id,picture(b)+'<span>'+esc(b.nick)+'</span><strong>'+esc(events[on?num:0].u.id===center?({'Apoia':'Recebe apoio','Integra':'Inclui'}[events[on?num:0].t[3]]||events[on?num:0].t[3]):events[on?num:0].t[3])+(events.length>1?' · '+events.length:'')+'</strong>','xNode','aria-label="'+esc(b.name)+'" aria-pressed="'+on+'" style="left:'+x+'%;top:'+y+'%;--edge:'+color+'"')
  });
- $('#xGraph').innerHTML='<div class="xTitle">'+B('back','',arr(-1),'xRound','aria-label="Ator anterior" '+(!stack.length?'disabled':''))+'<div><h2>'+esc(a.name)+'</h2><small>'+count(a.edges.size,'conexão','conexões')+' · '+count(a.items.length,'tema','temas')+'</small></div>'+B('profile','','Perfil','xBtn')+'</div><div class="xChart"><i></i><i></i><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+lines+'</svg>'+dots+B('profile','',picture(a)+'<span>'+esc(a.nick)+'</span>','xNode xHub')+'</div>';
- $('#xFoot').innerHTML='<div class="xLeg">'+[...legend].map(k=>'<span><i style="background:'+types[k][1]+'"></i>'+types[k][0]+'</span>').join('')+'</div>'+(pages>1?pager('page',pg,pages):'')+'<small>Toque num personagem para ver a ligação. As linhas reúnem cenas de épocas diferentes.</small>';read()
+ $('#xGraph').innerHTML='<div class="xTitle">'+B('back','',arr(-1),'xRound','aria-label="Ator anterior" '+(!stack.length?'disabled':''))+'<div><h2>'+esc(a.name)+'</h2><small>'+count(a.edges.size,'conexão','conexões')+' · '+count(a.items.length,'tema','temas')+'</small></div>'+B('profile','','Perfil','xBtn')+'</div><div class="xHint">'+(peer?'Escolha uma ligação para ver a cena':a.edges.size?'Toque em um personagem para comparar os dois':'Este perfil está na ficha, sem uma cena própria.')+'</div><div class="xChart"><i></i><i></i><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+lines+'</svg>'+dots+B('profile','',picture(a)+'<span>'+esc(a.nick)+'</span>','xNode xHub')+'</div>';
+ $('#xFoot').innerHTML='<div class="xLeg">'+[...legend].map(k=>'<span><i style="background:'+types[k][1]+'"></i>'+types[k][0]+'</span>').join('')+'</div>'+(pages>1?pager('page',pg,pages):'')+'<small>Cada linha representa uma cena. Toque num personagem para saber o que aconteceu.</small>';read()
 }
 const pager=(k,i,n)=>'<div class="xPager">'+B(k,-1,arr(-1),'xRound','aria-label="Anterior"')+(i+1)+' / '+n+B(k,1,arr(1),'xRound','aria-label="Próximo"')+'</div>';
-function read(){
+function readContent(){
  let a=A.get(center),el=$('#xReader');el.scrollTop=0;
  if(!peer){
- el.innerHTML='<div class="xMeta">Perfil</div><h2>'+esc(a.name)+'</h2>'+a.items.map(o=>'<section><small>'+o.c.nome+'</small><h3>'+o.r+'</h3><p>'+o.d+'</p>'+B('topic',o.c.id,'Abrir ficha '+arr(1),'xLink')+'</section>').join('')+(!a.edges.size?'<p>Este perfil aparece na ficha, sem uma cena própria.</p>':'');return
+ el.innerHTML=picture(a)+'<div class="xMeta">Perfil</div><h2>'+esc(a.name)+'</h2>'+a.items.map(o=>'<section><small>'+o.c.nome+'</small><h3>'+o.r+'</h3><p>'+o.d+'</p>'+B('topic',o.c.id,'Abrir ficha '+arr(1),'xLink')+'</section>').join('')+(!a.edges.size?'<p>Este perfil aparece na ficha, sem uma cena própria.</p>':'');return
  }
  const b=A.get(peer),ev=a.edges.get(peer),{c,j,t,u,v}=ev[num],m=c.marcos.find(m=>m[1]===t[5]);
- el.innerHTML='<div class="xMeta">'+c.nome+(m?' · '+m[0]:'')+'</div><div class="xDuo">'+esc(u.nick)+' <em style="color:'+types[t[2]][1]+'">'+esc(t[3]==='Apoia'?'apoia':t[3]==='Integra'?'integra':'· '+t[3]+' ·')+'</em> '+esc(v.nick)+'</div>'+preview(c,j)+'<h3>'+t[5]+'</h3><p>'+t[6]+'</p>'+anchor(t[7],ref[t[7]][0],'xLink')+(ev.length>1?pager('event',num,ev.length):'')+'<div class="xRow">'+B('actor',peer,'Explorar '+esc(b.nick)+arr(1),'xBlue')+B('topic',c.id,'Abrir ficha','xBtn')+'</div>'
+ const date=m?m[0]:'';
+ el.innerHTML='<div class="xMeta">'+c.nome+(date?' · '+date:'')+'</div><h2>'+t[5]+'</h2>'+preview(c,j)+(ev.length>1?'<div class="switcher">Outras cenas desta dupla '+pager('event',num,ev.length)+'</div>':'')+'<p>'+t[6]+'</p>'+anchor(t[7],ref[t[7]][0],'xLink')+'<div class="xRoles"><h3>Quem participa?</h3>'+[t[0],t[1]].map(i=>role(c,i)).join('')+'</div><div class="xRow">'+B('actor',peer,'Explorar '+esc(b.nick),'xBlue')+B('topic',c.id,'Abrir ficha','xBtn')+'</div>'
 }
+function read(){readContent();$('#xReader').insertAdjacentHTML('afterbegin',B('return','','Voltar à rede','xReturn'))}
 function story(){
  bodyX.innerHTML='<div class="xStory"><div class="xNav"><label class="xMeta" for="xChoose">História do tema</label><select id="xChoose">'+Object.entries(regionsX).map(([z,n])=>'<optgroup label="'+n+'">'+groups[z].map(c=>'<option value="'+c.id+'">'+esc(c.nome)+'</option>').join('')+'</optgroup>').join('')+'<option value="afeganistao">Afeganistão</option></select><div id="xTimes"></div></div><div class="xPane"><div id="xEvent"></div><div class="xSlider">'+B('stepX',-1,arr(-1),'xRound','aria-label="Anterior"')+'<input aria-label="Percorrer cronologia" type="range" id="xSlide" min="0" step="1">'+B('stepX',1,arr(1),'xRound','aria-label="Próximo"')+'</div></div></div>';
  const sel=$('#xChoose');sel.value=hist.id;sel.onchange=()=>{hist=get(sel.value);era=0;time()};
@@ -67,12 +78,12 @@ function time(){
  $('#xTimes').innerHTML=c.marcos.map(([date,t],i)=>B('date',i,'<b>'+esc(date)+'</b><span>'+esc(t)+'</span>','xDate','aria-pressed="'+(i===era)+'"')).join('');
  $('#xSlide').max=c.marcos.length-1;$('#xSlide').value=era;$('#xSlide').setAttribute('aria-valuetext',date+' · '+t);
  $$('.xSlider button').forEach((b,i)=>b.disabled=i?era===c.marcos.length-1:era===0);
- $('#xEvent').innerHTML='<div class="xMeta">'+esc(c.nome)+' · '+(era+1)+' / '+c.marcos.length+'</div><div class="xWhen">'+esc(date)+'</div><h2>'+t+'</h2><p>'+desc+'</p>'+anchor(src,ref[src][0],'xLink')+(j>=0?preview(c,j):'<div class="xRow">'+c.atores.map((a,i)=>B('actor',K.get(c.id)[i],ball(c,i)+esc(cast[c.id][i]),'xBtn')).join('')+'</div>')+'<div class="xRow">'+B('topic',c.id,'Ver no atlas '+arr(1),'xBtn')+'</div>';$('#xEvent').scrollTop=0;
+ $('#xEvent').innerHTML='<div class="xMeta">'+esc(c.nome)+' · Marco '+(era+1)+' de '+c.marcos.length+'</div><div class="xWhen">'+esc(date)+'</div><h2>'+t+'</h2>'+(j>=0?preview(c,j):land(c,'<span>'+esc(c.nome)+'</span>'))+'<p>'+desc+'</p>'+anchor(src,ref[src][0],'xLink')+'<div class="xRow">'+B('topic',c.id,'Ver no mapa','xBtn')+B('actor',K.get(c.id)[j<0?0:strips[c.id][j][0]],'Conhecer os atores','xBtn')+'</div>';$('#xEvent').scrollTop=0;
  if(innerWidth<800){const d=$('.xDate[aria-pressed=true]');$('#xTimes').scrollLeft=d.offsetLeft-innerWidth/2}
 }
 
 function layerPage(){
- bodyX.innerHTML='<div class="xLayers"><h2>Camadas do mapa</h2><p>Escolha um assunto e uma região para filtrar os pontos do mapa. Os números indicam quantas fichas tratam de cada assunto.</p><div class="xGrid">'+layers.map(([title,info,ids],i)=>'<section style="--accent:'+['#087792','#986219','#315bba','#7148a8','#117360','#b33f35'][i]+'"><h3>'+title+'</h3><p>'+info+'</p><div class="xRow">'+Object.entries(regionsX).map(([z,n])=>{let count=groups[z].filter(c=>ids.includes(c.id)).length;return count?B('layer',i+':'+z,n+' <b>'+count+'</b>','xBtn'):''}).join('')+'</div></section>').join('')+'</div></div>'
+ bodyX.innerHTML='<div class="xLayers"><h2>Camadas do mapa</h2><p>Escolha uma região em um dos temas. O número indica quantas fichas você verá no mapa.</p><div class="xGrid">'+layers.map(([title,info,ids],i)=>'<section style="--accent:'+['#087792','#986219','#315bba','#7148a8','#117360','#b33f35'][i]+'">'+land(get(['mekong','ormuz','sinjar','jerusalem','malaca','kirkuk'][i]),'<h3>'+title+'</h3>')+'<p>'+info+'</p><div class="xRow">'+Object.entries(regionsX).map(([z,n])=>{let count=groups[z].filter(c=>ids.includes(c.id)).length;return count?B('layer',i+':'+z,n+' <b>'+count+'</b>','xBtn'):''}).join('')+'</div></section>').join('')+'</div></div>'
 }
 const quizzes=[
  ['libano',3,'Qual país apoia o Hezbollah libanês e também os houthis no Iêmen?'],
@@ -105,17 +116,22 @@ function shuffle(rows){let a=rows.slice();for(let i=a.length-1;i>0;i--){let j=Ma
 function challenge(){
  if(!quiz){const deck=shuffle(quizzes).slice(0,5);quiz={deck,index:0,answers:[]};for(let q of deck)q.order=shuffle(get(q[0]).atores.map((_,i)=>i))}
  let {deck,index,answers}=quiz,hit=answers.filter((a,i)=>a===deck[i][1]).length;
- if(index===5){bodyX.innerHTML='<div class="xQuiz"><div class="xMeta">Resultado</div><h2>'+hit+' de 5 acertos</h2><p>Reveja as fichas da rodada.</p>'+deck.map(([k,i],j)=>B('topic',k,(answers[j]===i?'✓ ':'✗ ')+get(k).nome+' · '+get(k).atores[i][1]+arr(1),'xAnswer')).join('')+B('again','','Nova rodada','xBlue')+'</div>';return}
+ if(index===5){bodyX.innerHTML='<div class="xQuiz"><div class="xRing" style="--score:'+hit*20+'%"><b>'+hit+'/5</b></div><div class="xMeta">Resultado</div><h2>'+hit+' de 5 acertos</h2><p>Reveja as fichas da rodada.</p>'+deck.map(([k,i],j)=>B('topic',k,ball(get(k),i)+(answers[j]===i?'✓ ':'✗ ')+get(k).nome+' · '+get(k).atores[i][1]+arr(1),'xAnswer')).join('')+B('again','','Nova rodada','xBlue')+'</div>';return}
  let q=deck[index],[k,i,ask]=q,c=get(k),done=answers.length>index;
- bodyX.innerHTML='<div class="xQuiz"><div class="xMeta">'+regionsX[zoneOf(c)]+' · Pergunta '+(index+1)+' de 5</div><div class="xSteps">'+deck.map((r,j)=>'<span style="background:'+(answers.length>j?answers[j]===r[1]?'#108069':'#c24e38':index===j?'#2358c2':'#e2e9f1')+'"></span>').join('')+'</div><h2>'+ask+'</h2>'+q.order.map((j,z)=>B('answer',j,'<small>'+('ABCDE'[z])+'</small>'+ball(c,j)+esc(c.atores[j][1])+(done&&j===i?' ✓':done&&answers[index]===j?' ✗':''),'xAnswer '+(done?j===i?'xWin':answers[index]===j?'xLoss':'':''),done?'disabled':'')).join('')+(done?'<div aria-live="polite" class="xReply"><h3>'+(answers[index]===i?'Acertou!':'Resposta correta · '+c.atores[i][1])+'</h3><p>'+c.atores[i][3]+'</p><div class="xRow">'+B('next','',index===4?'Ver resultado':'Próxima pergunta '+arr(1),'xBlue')+B('topic',k,'Rever ficha','xLink')+'</div></div>':'')+'</div>'
+ bodyX.innerHTML='<div class="xQuiz"><div class="xMeta">'+regionsX[zoneOf(c)]+' · Pergunta '+(index+1)+' de 5</div><div class="xSteps">'+deck.map((r,j)=>'<span style="background:'+(answers.length>j?answers[j]===r[1]?'#108069':'#c24e38':index===j?'#2358c2':'#e2e9f1')+'"></span>').join('')+'</div>'+land(c,'<span>'+regionsX[zoneOf(c)]+'</span>')+'<h2>'+ask+'</h2><div class="optionsX">'+q.order.map((j,z)=>B('answer',j,'<small>'+('ABCDE'[z])+'</small>'+ball(c,j)+esc(c.atores[j][1])+(done&&j===i?' ✓':done&&answers[index]===j?' ✗':''),'xAnswer '+(done?j===i?'xWin':answers[index]===j?'xLoss':'':''),done?'disabled':'')).join('')+'</div>'+(!done?B('clue','','Mostrar pista','xLink'):'')+(done?'<div aria-live="polite" class="xReply"><h3>'+(answers[index]===i?'Acertou!':'Resposta correta · '+c.atores[i][1])+'</h3><p>'+c.atores[i][3]+'</p><div class="xRow">'+B('next','',index===4?'Ver resultado':'Próxima pergunta '+arr(1),'xBlue')+B('topic',k,'Rever ficha','xLink')+'</div></div>':'')+'</div>'
 }
 function drawX(m){tab=m;tabX.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',m===i));bodyX.scrollTop=0;[network,story,layerPage,challenge][m]()}
 function openX(m,id){
  index();endSearch();drop(false);hist=chosen;era=0;
+ const row=strips[chosen.id][stepNo]||strips[chosen.id][0];
+ center=K.get(chosen.id)[row[0]];peer=K.get(chosen.id)[row[1]];stack=[];
+ pg=Math.floor(links().findIndex(([id])=>id===peer)/6);
+ num=Math.max(0,A.get(center).edges.get(peer).findIndex(e=>e.t===row));
+ const when=hist.marcos.findIndex(m=>m[1]===row[5]);if(when>=0&&stepNo)era=when;
  if(id){center=id;stack=[];pg=num=0;peer=null}
  drawX(m);if(!win.open)win.showModal()
 }
-tabX.innerHTML=['Rede de atores','História','Camadas','Desafio'].map((s,i)=>B('tab',i,s)).join('');
+tabX.innerHTML=['Conexões','História','Camadas','Desafio'].map((s,i)=>B('tab',i,mark(i)+'<span>'+s+'</span>')).join('');
 $('#expOpen').onclick=()=>openX(0);
 document.addEventListener('click',e=>{
  const t=e.target.closest('[data-profile],[data-history]');if(!t)return;
@@ -127,6 +143,8 @@ win.addEventListener('click',e=>{
  if(!e.target.closest('.xSide'))$('.xSide')?.classList.remove('finding');
  if(!b)return;let v=b.dataset.v,n=+v;
  switch(b.dataset.x){
+ case 'return':bodyX.scrollTop=0;return;
+ case 'clue':b.outerHTML='<p class="xClue">Pista · '+esc(get(quiz.deck[quiz.index][0]).nome)+'</p>';return;
  case 'close':win.close();return;
  case 'tab':drawX(n);return;
  case 'peer':peer=v;num=0;graph();break;
@@ -147,7 +165,7 @@ win.addEventListener('click',e=>{
  case 'next':quiz.index++;challenge();bodyX.scrollTop=0;return;
  case 'again':quiz=null;challenge();bodyX.scrollTop=0;return
  }
- if(innerWidth<800)$('#xReader').scrollIntoView({block:'nearest'})
+ if(innerWidth<800)$('#xReader').scrollIntoView({block:'start'})
 });
 })();
 
