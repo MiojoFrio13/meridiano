@@ -9,7 +9,7 @@ const types={fight:['Conflito','#c23d39'],tension:['Disputa','#ac6103'],talk:['P
 const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 const B=(k,id,t,cls='',attr='')=>'<button class="'+cls+'" data-x="'+k+'" data-v="'+esc(id)+'" '+attr+'>'+t+'</button>';
 const picture=a=>ball(a.c,a.i),count=(n,s,p)=>n+' '+(n===1?s:p);
-const mark=n=>'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true">'+['<circle cx="5" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8 11 7-5M8 13l7 5"/>','<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>','<path d="m2 7 10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5"/>','<path d="M6 3h12v6a6 6 0 0 1-12 0ZM6 5H2q0 7 5 7M18 5h4q0 7-5 7M12 15v6m-5 0h10"/>'][n]+'</svg>';
+const mark=n=>'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true">'+['<circle cx="5" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8 11 7-5M8 13l7 5"/>','<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>','<path d="m2 7 10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5"/>','<path d="M6 3h12v6a6 6 0 0 1-12 0ZM6 5H2q0 7 5 7M18 5h4q0 7-5 7M12 15v6m-5 0h10"/>','<circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/>','<circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/>'][n]+'</svg>';
 function land(c,title){
  return '<div class="xLand x'+zoneOf(c)+(c.series?'2':'')+'"><div class="stage" style="'+pos(strips[c.id][0][4],c)+'"></div>'+title+'</div>'
 }
@@ -148,7 +148,7 @@ function challenge(){
  let q=deck[index],[k,i,ask]=q,c=get(k),done=answers.length>index;
  bodyX.innerHTML='<div class="xQuiz"><div class="xMeta">'+regionsX[zoneOf(c)]+' · Pergunta '+(index+1)+' de 5</div><div class="xSteps">'+deck.map((r,j)=>'<span style="background:'+(answers.length>j?answers[j]===r[1]?'#108069':'#c24e38':index===j?'#2358c2':'#e2e9f1')+'"></span>').join('')+'</div>'+land(c,'<span>'+regionsX[zoneOf(c)]+'</span>')+'<h2>'+ask+'</h2><div class="optionsX">'+q.order.map((j,z)=>B('answer',j,'<small>'+('ABCDE'[z])+'</small>'+ball(c,j)+esc(c.atores[j][1])+(done&&j===i?' ✓':done&&answers[index]===j?' ✗':''),'xAnswer '+(done?j===i?'xWin':answers[index]===j?'xLoss':'':''),done?'disabled':'')).join('')+'</div>'+(!done?B('clue','','Mostrar pista','xLink'):'')+(done?'<div aria-live="polite" class="xReply"><h3>'+(answers[index]===i?'Acertou!':'Resposta correta · '+c.atores[i][1])+'</h3><p>'+c.atores[i][3]+'</p><div class="xRow">'+B('next','',index===4?'Ver resultado':'Próxima pergunta '+arr(1),'xBlue')+B('topic',k,'Rever ficha','xLink')+'</div></div>':'')+'</div>'
 }
-function drawX(m){tab=m;tabX.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',m===i));bodyX.scrollTop=0;[network,story,layerPage,challenge][m]()}
+function drawX(m){tab=m;tabX.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',m===i));bodyX.scrollTop=0;[network,story,layerPage,challenge,()=>window.showBlocs(bodyX)][m]()}
 function openX(m,id){
  index();endSearch();drop(false);hist=chosen;era=0;
  const row=strips[chosen.id][stepNo]||strips[chosen.id][0];
@@ -159,7 +159,7 @@ function openX(m,id){
  if(id){center=id;stack=[];pg=num=0;peer=null}
  drawX(m);if(!win.open)win.showModal()
 }
-tabX.innerHTML=['Conexões','História','Camadas','Desafio'].map((s,i)=>B('tab',i,mark(i)+'<span>'+s+'</span>')).join('');
+tabX.innerHTML=['Conexões','História','Camadas','Desafio','Alianças'].map((s,i)=>B('tab',i,mark(i)+'<span>'+s+'</span>')).join('');
 $('#expOpen').onclick=()=>openX(0);
 document.addEventListener('click',e=>{
  const t=e.target.closest('[data-profile],[data-history]');if(!t)return;
