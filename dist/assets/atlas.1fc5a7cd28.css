@@ -242,3 +242,23 @@ body:is([data-atlas=me],[data-atlas=as]) .label .place{font-size:10px;gap:3px;pa
 @media(max-width:590px){.xGrid,.optionsX{grid-template-columns:1fr}.xQuiz h2{font-size:20px!important}.xQuiz .xLand,.xQuiz h2{margin:11px auto}.optionsX{gap:7px}.xRow .xBtn{min-height:39px}.xGrid .xLand{aspect-ratio:2.35}}
 
 #xTabs button svg{color:currentColor}#xp .xRoles summary .ic{width:16px;height:16px;flex:none}
+
+.xStory .xPane{min-width:0}
+#ages{display:flex;gap:4px;justify-content:center;background:white;padding:10px 6px;border-bottom:1px solid #d6e1f0;order:0}
+#ages .ageMode{border:none;padding:10px clamp(6px,1.3vw,20px);font:inherit;font-size:clamp(11px,3vw,14px);font-weight:800;color:#264776;border-radius:10px;background:#eff4fb;cursor:pointer}
+#ages .ageMode[aria-pressed=true]{background:#174fc3;color:white}
+.agePick{display:block;font-size:13px;font-weight:750;color:#364e70}
+.agePick select{display:block;margin:6px 0 16px;width:100%;padding:10px;border:1px solid #b9cce3;border-radius:9px;background:white;color:#133561;font:inherit;text-overflow:ellipsis}
+.agePair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ageCard{display:flex;flex-direction:column;align-items:flex-start;padding:16px;border:1px solid #ced9e9;background:white;border-radius:14px;border-top:4px solid #15766b;min-width:0;overflow-wrap:anywhere}
+.agePair .ageCard:first-child{border-top-color:#2357b4}
+.ageCard small{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:#52637b}
+.ageCard strong{font-size:clamp(20px,2vw,28px);color:#12695d;margin:7px 0}
+.agePair .ageCard:first-child strong{color:#174fc3}
+.ageCard h3{font-size:17px;line-height:1.27;margin:0;color:#112c52}
+#xEvent .ageCard p{font-size:15px;line-height:1.55;margin:10px 0 16px;color:#253957}
+.ageCard a{margin-top:auto;max-width:100%}
+.ageNote{margin:14px 0;padding:12px 15px;border-radius:12px;color:#28436c;background:#e5edfc;font-size:14px;line-height:1.55;font-weight:650}
+@media(max-width:800px){#ages{order:2}.xSlider{order:1}}
+@media(max-width:620px){.agePair{grid-template-columns:1fr}.ageCard{padding:14px}#xEvent .ageCard p{font-size:14px}}
+.ageInputs{grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-top:12px}.agePick{min-width:0}.ageInputs select{max-width:100%}

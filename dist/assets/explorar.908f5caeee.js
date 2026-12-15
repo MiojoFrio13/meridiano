@@ -68,16 +68,44 @@ function readContent(){
  el.innerHTML='<div class="xMeta">'+c.nome+(date?' · '+date:'')+'</div><h2>'+t[5]+'</h2>'+preview(c,j)+(ev.length>1?'<div class="switcher">Outras cenas desta dupla '+pager('event',num,ev.length)+'</div>':'')+'<p>'+t[6]+'</p>'+anchor(t[7],ref[t[7]][0],'xLink')+'<div class="xRoles"><h3>Quem participa?</h3>'+[t[0],t[1]].map(i=>role(c,i)).join('')+'</div><div class="xRow">'+B('actor',peer,'Explorar '+esc(b.nick),'xBlue')+B('topic',c.id,'Abrir ficha','xBtn')+'</div>'
 }
 function read(){readContent();$('#xReader').insertAdjacentHTML('afterbegin',B('return','','Voltar à rede','xReturn'))}
+let lens=0,endAge=null;
+function dated(c){return c.marcos.map((m,i)=>i).filter(i=>/(?:1[0-9]|20)[0-9]{2}/.test(c.marcos[i][0])&&!c.marcos[i][0].includes('2048'))}
+function ages(c){
+ const ids=dated(c),last=ids.at(-1),many=ids.length>1;
+ if(!many&&lens===1)lens=0;
+ if(lens===1&&(!ids.includes(era)||era===last))era=ids[0];if(!ids.includes(endAge)||endAge<=era)endAge=last;
+ $('#ages').innerHTML=['Cronologia','Comparar','Panorama'].map((v,i)=>i===1&&!many?'':B('lens',i,v,'ageMode','aria-pressed="'+(i===lens)+'"')).join('');
+ $('.xSlider').style.display=lens?'none':'';
+}
+function ageView(c){
+ const ids=dated(c),last=ids.at(-1),el=$('#xEvent');
+ function card(i,caption){
+ const [date,title,body,key]=c.marcos[i];
+ return '<article class="ageCard"><small>'+caption+'</small><strong>'+esc(date)+'</strong><h3>'+esc(title)+'</h3><p>'+esc(body)+'</p>'+anchor(key,ref[key][0],'xLink')+'</article>'
+ }
+ let html='<div class="xMeta">'+esc(c.nome)+'</div>';
+ if(lens===1){
+ html+='<h2>O que mudou?</h2><div class="agePair ageInputs">'+[ids.slice(0,-1),ids.filter(i=>i>era)].map((opts,k)=>'<label class="agePick">'+(k?'Até':'De')+'<select id="'+(k?'ageEnd':'agePick')+'">'+opts.map(i=>'<option value="'+i+'" '+(i===(k?endAge:era)?'selected':'')+'>'+esc(c.marcos[i][0]+' · '+c.marcos[i][1])+'</option>').join('')+'</select></label>').join('')+'</div><div class="agePair">'+card(era,'Primeiro marco')+card(endAge,endAge===last?'Último marco datado':'Segundo marco')+'</div><div class="ageNote">Quem tomou uma decisão em cada momento? Compare as consequências para os envolvidos.</div>';
+ }else{
+ html+='<h2>'+esc(c.titulo)+'</h2>'+land(c,'<span>'+esc(c.status||c.nome)+'</span>')+'<p>'+esc(c.resumo)+'</p>'+(last!==undefined?card(last,'Último marco datado'):'')+ '<div class="ageNote">Este panorama resume a ficha do atlas. Não há atualização em tempo real.</div>';
+ }
+ el.innerHTML=html;el.scrollTop=0;
+ if($('#ageEnd'))$('#ageEnd').onchange=e=>{endAge=+e.target.value;time();$('#ageEnd').focus({preventScroll:true})};
+ if($('#agePick'))$('#agePick').onchange=e=>{era=+e.target.value;time();$('#agePick').focus({preventScroll:true})};
+}
 function story(){
- bodyX.innerHTML='<div class="xStory"><div class="xNav"><label class="xMeta" for="xChoose">História do tema</label><select id="xChoose">'+Object.entries(regionsX).map(([z,n])=>'<optgroup label="'+n+'">'+groups[z].map(c=>'<option value="'+c.id+'">'+esc(c.nome)+'</option>').join('')+'</optgroup>').join('')+'<option value="afeganistao">Afeganistão</option></select><div id="xTimes"></div></div><div class="xPane"><div id="xEvent"></div><div class="xSlider">'+B('stepX',-1,arr(-1),'xRound','aria-label="Anterior"')+'<input aria-label="Percorrer cronologia" type="range" id="xSlide" min="0" step="1">'+B('stepX',1,arr(1),'xRound','aria-label="Próximo"')+'</div></div></div>';
- const sel=$('#xChoose');sel.value=hist.id;sel.onchange=()=>{hist=get(sel.value);era=0;time()};
+ lens=0;
+ bodyX.innerHTML='<div class="xStory"><div class="xNav"><label class="xMeta" for="xChoose">História do tema</label><select id="xChoose">'+Object.entries(regionsX).map(([z,n])=>'<optgroup label="'+n+'">'+groups[z].map(c=>'<option value="'+c.id+'">'+esc(c.nome)+'</option>').join('')+'</optgroup>').join('')+'<option value="afeganistao">Afeganistão</option></select><div id="xTimes"></div></div><div class="xPane"><div id="ages"></div><div id="xEvent"></div><div class="xSlider">'+B('stepX',-1,arr(-1),'xRound','aria-label="Anterior"')+'<input aria-label="Percorrer cronologia" type="range" id="xSlide" min="0" step="1">'+B('stepX',1,arr(1),'xRound','aria-label="Próximo"')+'</div></div></div>';
+ const sel=$('#xChoose');sel.value=hist.id;sel.onchange=()=>{hist=get(sel.value);endAge=null;era=0;time()};
  $('#xSlide').oninput=e=>{era=+e.target.value;time()};time()
 }
 function time(){
+ ages(hist);
  let c=hist,[date,t,desc,src]=c.marcos[era],j=strips[c.id].findIndex(x=>x[5]===t);
  $('#xTimes').innerHTML=c.marcos.map(([date,t],i)=>B('date',i,'<b>'+esc(date)+'</b><span>'+esc(t)+'</span>','xDate','aria-pressed="'+(i===era)+'"')).join('');
  $('#xSlide').max=c.marcos.length-1;$('#xSlide').value=era;$('#xSlide').setAttribute('aria-valuetext',date+' · '+t);
  $$('.xSlider button').forEach((b,i)=>b.disabled=i?era===c.marcos.length-1:era===0);
+ if(lens){ageView(c);return}
  $('#xEvent').innerHTML='<div class="xMeta">'+esc(c.nome)+' · Marco '+(era+1)+' de '+c.marcos.length+'</div><div class="xWhen">'+esc(date)+'</div><h2>'+t+'</h2>'+(j>=0?preview(c,j):land(c,'<span>'+esc(c.nome)+'</span>'))+'<p>'+desc+'</p>'+anchor(src,ref[src][0],'xLink')+'<div class="xRow">'+B('topic',c.id,'Ver no mapa','xBtn')+B('actor',K.get(c.id)[j<0?0:strips[c.id][j][0]],'Conhecer os atores','xBtn')+'</div>';$('#xEvent').scrollTop=0;
  if(innerWidth<800){const d=$('.xDate[aria-pressed=true]');$('#xTimes').scrollLeft=d.offsetLeft-innerWidth/2}
 }
@@ -154,7 +182,8 @@ win.addEventListener('click',e=>{
  case 'page':{const p=Math.ceil(links().length/6);pg=(pg+n+p)%p;num=0;peer=null;graph();return}
  case 'event':{const p=A.get(center).edges.get(peer).length;num=(num+n+p)%p;graph();break}
  case 'stepX':era+=n;time();return;
- case 'date':era=n;time();return;
+ case 'lens':endAge=null;lens=n;time();return;
+ case 'date':era=n;if(lens!==1||!dated(hist).slice(0,-1).includes(n))lens=0;time();return;
  case 'scene':case 'topic':{
  const [k,j]=v.split(':');win.close();if(theater.open)theater.close();select(k);
  if(j!==undefined){advance(+j);$('#openBook').click()}else if(small())main.classList.add('read');return}
