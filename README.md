@@ -2,7 +2,7 @@
 
 Atlas interativo de geopolítica em português. Navegue pelo mapa, escolha um conflito e acompanhe os participantes em cenas ilustradas com Countryballs.
 
-[Abrir o Meridiano no ChatGPT Sites](https://meridiano.fragrantchord17.chatgpt.site/) · Acesso conforme as permissões do site.
+[Abrir o Meridiano no GitHub Pages](https://miojofrio13.github.io/meridiano/)
 
 ## Rodar no computador
 
@@ -26,4 +26,4 @@ Abra [localhost:8000](http://localhost:8000/). O site é estático e dispensa co
 
 A página inicial é `dist/index.html`. Em `dist/assets` ficam os scripts, as fichas, os mapas, a fonte, os estilos e as ilustrações. Preserve os nomes dos arquivos referenciados pelo HTML, pelo CSS e pelos scripts. As referências e os créditos estão no próprio atlas.
 
-O conteúdo é editorial e não acompanha eventos em tempo real. Esta cópia no GitHub não sincroniza automaticamente com o site.
+O conteúdo é editorial e não acompanha eventos em tempo real. Para atualizar o site, publique o conteúdo de dist na raiz da branch gh-pages. Alterações em main não são publicadas automaticamente.
